@@ -1,0 +1,470 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User account and profile details including loyalty points balance and tier",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "phone": { "type": "string" },
+        "phoneVerified": { "type": "boolean" },
+        "address": { "type": "string" },
+        "streetAddress": { "type": "string" },
+        "thana": { "type": "string" },
+        "city": { "type": "string" },
+        "stateDivision": { "type": "string" },
+        "country": { "type": "string" },
+        "postalCode": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "role": { "type": "string", "enum": ["customer", "admin"] },
+        "loyaltyPoints": { "type": "number" },
+        "lifetimeLoyaltyPointsEarned": { "type": "number" },
+        "loyaltyTier": { "type": "string", "enum": ["Bronze", "Silver", "Gold", "Emerald VIP"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator mapping",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "addedAt": { "type": "string" }
+      },
+      "required": ["uid", "email"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Role-based administrator with distinct permissions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["super_admin", "product_manager", "order_manager", "support_manager"] },
+        "status": { "type": "string", "enum": ["active", "invited", "suspended"] },
+        "invitedAt": { "type": "string" }
+      },
+      "required": ["name", "email", "role"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Product category including Custom Photo Frame",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "nameBn": { "type": "string" },
+        "slug": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "displayOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "subcategories": { "type": "array" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["nameEn", "slug", "isActive"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Catalog item including Custom Photo Frames and product-wise photo upload settings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "nameBn": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "subcategory": { "type": "string" },
+        "price": { "type": "number" },
+        "salePrice": { "type": "number" },
+        "sku": { "type": "string" },
+        "stock": { "type": "number" },
+        "images": { "type": "array" },
+        "isFeatured": { "type": "boolean" },
+        "isNewArrival": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "hasSizes": { "type": "boolean" },
+        "sizeAttributeName": { "type": "string" },
+        "sizes": { "type": "array" },
+        "isCustomPhotoFrame": { "type": "boolean" },
+        "frameMaterials": { "type": "array" },
+        "frameColors": { "type": "array" },
+        "allowPhotoUpload": { "type": "boolean" },
+        "photoUploadRequired": { "type": "boolean" },
+        "acceptedPhotoFormats": { "type": "array" },
+        "maxPhotoSizeMB": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["name", "category", "price", "stock", "isActive"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Bangladesh-only customer order with custom photo upload URLs, frame dimensions, coupons, and loyalty points",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "referenceNumber": { "type": "string" },
+        "userId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerEmail": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "shippingAddress": { "type": "string" },
+        "streetAddress": { "type": "string" },
+        "thana": { "type": "string" },
+        "city": { "type": "string" },
+        "stateDivision": { "type": "string" },
+        "country": { "type": "string" },
+        "postalCode": { "type": "string" },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "couponCode": { "type": "string" },
+        "loyaltyPointsRedeemed": { "type": "number" },
+        "loyaltyDiscount": { "type": "number" },
+        "loyaltyPointsEarned": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paymentMethod": { "type": "string" },
+        "paymentStatus": { "type": "string", "enum": ["pending", "verified", "failed"] },
+        "orderStatus": { "type": "string", "enum": ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"] },
+        "transactionRef": { "type": "string" },
+        "customerNotes": { "type": "string" },
+        "orderSource": { "type": "string", "enum": ["storefront", "landing_page"] },
+        "landingPageId": { "type": "string" },
+        "landingPageSlug": { "type": "string" },
+        "landingPageTitle": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["userId", "customerName", "customerPhone", "shippingAddress", "country", "items", "totalAmount", "orderStatus"]
+    },
+    "LandingPage": {
+      "title": "LandingPage",
+      "description": "High-converting campaign landing page with linked products and centralized order attribution",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "slug": { "type": "string" },
+        "badge": { "type": "string" },
+        "headline": { "type": "string" },
+        "subheadline": { "type": "string" },
+        "heroImageUrl": { "type": "string" },
+        "featuredProductId": { "type": "string" },
+        "productIds": { "type": "array" },
+        "ctaText": { "type": "string" },
+        "offerHighlight": { "type": "string" },
+        "trustPoints": { "type": "array" },
+        "accentColor": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "title", "slug", "headline", "isActive", "productIds"]
+    },
+    "LoyaltyTransaction": {
+      "title": "LoyaltyTransaction",
+      "description": "Audit log of customer loyalty point earn, redeem, and adjustment transactions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "orderId": { "type": "string" },
+        "orderReference": { "type": "string" },
+        "type": { "type": "string", "enum": ["earn", "redeem", "adjustment", "refund_reversal"] },
+        "points": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "type", "points", "balanceAfter", "description", "createdAt"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Storefront promotional banner",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "linkUrl": { "type": "string" },
+        "buttonText": { "type": "string" },
+        "displayOrder": { "type": "number" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["title", "imageUrl", "isActive"]
+    },
+    "PromoCouponBanner": {
+      "title": "PromoCouponBanner",
+      "description": "Promotional coupon banner synced globally",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "couponCode": { "type": "string" },
+        "isEnabled": { "type": "boolean" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "title", "couponCode"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Global centralized store settings and loyalty configuration",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "supportEmail": { "type": "string" },
+        "supportPhone": { "type": "string" },
+        "adminNotificationEmail": { "type": "string" },
+        "deliveryInsideDhaka": { "type": "number" },
+        "deliveryOutsideDhaka": { "type": "number" },
+        "freeDeliveryThreshold": { "type": "number" },
+        "loyaltyConfig": { "type": "object" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["storeName", "adminNotificationEmail"]
+    },
+    "PaymentChannel": {
+      "title": "PaymentChannel",
+      "description": "Configurable payment gateways (COD, bKash, Nagad, Rocket, Binance, Bank Wire)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "instructions": { "type": "string" },
+        "accountNumber": { "type": "string" },
+        "isEnabled": { "type": "boolean" },
+        "requiresTransactionRef": { "type": "boolean" },
+        "refLabel": { "type": "string" }
+      },
+      "required": ["code", "title", "isEnabled"]
+    },
+    "DeliveryDistrict": {
+      "title": "DeliveryDistrict",
+      "description": "Bangladesh districts, thanas, and courier charges",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "division": { "type": "string" },
+        "deliveryFee": { "type": "number" },
+        "estimatedDays": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "thanas": { "type": "array" }
+      },
+      "required": ["id", "name", "division", "deliveryFee", "isActive"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Discount coupon voucher",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed"] },
+        "discountValue": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "expirationDate": { "type": "string" }
+      },
+      "required": ["code", "discountType", "discountValue", "isActive"]
+    },
+    "LoginBanner": {
+      "title": "LoginBanner",
+      "description": "Login/Sign-up promotional slide",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "title": { "type": "string" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "imageUrl", "title", "isActive"]
+    },
+    "DynamicSocialAccount": {
+      "title": "DynamicSocialAccount",
+      "description": "Global store social links",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "platform": { "type": "string" },
+        "url": { "type": "string" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "platform", "url", "isActive"]
+    },
+    "CustomerReview": {
+      "title": "CustomerReview",
+      "description": "Customer verified review",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "rating", "comment", "status"]
+    },
+    "ReturnRequest": {
+      "title": "ReturnRequest",
+      "description": "Customer OTP verified return/refund ticket",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orderId": { "type": "string" },
+        "userId": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "orderId", "userId", "status"]
+    },
+    "AdminNotification": {
+      "title": "AdminNotification",
+      "description": "Admin alert feed item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orderId": { "type": "string" },
+        "orderReference": { "type": "string" },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "orderId", "isRead"]
+    },
+    "SecurityAuditLog": {
+      "title": "SecurityAuditLog",
+      "description": "System security actions and audit trails",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "adminEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["action", "timestamp"]
+    },
+    "ChatConversation": {
+      "title": "ChatConversation",
+      "description": "Real-time customer live support chat thread",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerEmail": { "type": "string" },
+        "lastMessage": { "type": "string" },
+        "status": { "type": "string" },
+        "unreadCountAdmin": { "type": "number" }
+      },
+      "required": ["customerId", "customerName", "lastMessage"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User account, private details, and loyalty point balance"
+    },
+    "/userAddresses/{userId}": {
+      "schema": { "type": "object" },
+      "description": "Saved shipping addresses per customer"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Verified system administrators"
+    },
+    "/adminUsers/{adminUserId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "RBAC role administrators"
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Product categories"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Catalog products"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders"
+    },
+    "/landingPages/{landingPageId}": {
+      "schema": { "$ref": "#/entities/LandingPage" },
+      "description": "Unlimited admin-managed campaign landing pages"
+    },
+    "/loyaltyTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/LoyaltyTransaction" },
+      "description": "Customer loyalty points ledger"
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Promotional homepage banners"
+    },
+    "/promoBanners/{bannerId}": {
+      "schema": { "$ref": "#/entities/PromoCouponBanner" },
+      "description": "Promotional coupon banners"
+    },
+    "/loginBanners/{bannerId}": {
+      "schema": { "$ref": "#/entities/LoginBanner" },
+      "description": "Login/signup modal banners"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Global store configuration, logo, loyalty settings, and policies"
+    },
+    "/paymentChannels/{channelId}": {
+      "schema": { "$ref": "#/entities/PaymentChannel" },
+      "description": "Configurable payment channels"
+    },
+    "/deliveryDistricts/{districtId}": {
+      "schema": { "$ref": "#/entities/DeliveryDistrict" },
+      "description": "Bangladesh delivery districts and courier charges"
+    },
+    "/socialAccounts/{accountId}": {
+      "schema": { "$ref": "#/entities/DynamicSocialAccount" },
+      "description": "Global official store social channels"
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Discount coupon vouchers"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/CustomerReview" },
+      "description": "Customer product reviews"
+    },
+    "/returns/{returnId}": {
+      "schema": { "$ref": "#/entities/ReturnRequest" },
+      "description": "Customer return/refund requests"
+    },
+    "/adminNotifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AdminNotification" },
+      "description": "Admin notification alerts"
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/SecurityAuditLog" },
+      "description": "Security audit trails"
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatConversation" },
+      "description": "Real-time support chat threads"
+    },
+    "/newsletterLeads/{leadId}": {
+      "schema": { "type": "object" },
+      "description": "VIP newsletter subscriber leads"
+    }
+  }
+}

@@ -1,0 +1,196 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isSystemOwner() {
+      return isSignedIn() &&
+        request.auth.token.email != null &&
+        request.auth.token.email.matches("(?i)mdrayhan2526\\.com@gmail\\.com");
+    }
+
+    function isAdmin() {
+      return isSystemOwner() || (
+        isSignedIn() && (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+          exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+        )
+      );
+    }
+
+    // Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Admin registry: only verified system owner can authorize/modify administrators
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if isSystemOwner();
+    }
+
+    match /adminUsers/{adminUserId} {
+      allow read: if isSignedIn();
+      allow write: if isSystemOwner();
+    }
+
+    // Security Audit logs
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn() || isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Admin Notifications
+    match /adminNotifications/{notificationId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if true;
+    }
+
+    // Newsletter Leads: public write for subscription, admin read/manage
+    match /newsletterLeads/{leadId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // User profiles: owner or admin read; prevent customer role self-escalation
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isAdmin() || (
+        isOwner(userId) &&
+        (!('role' in request.resource.data) || request.resource.data.role == 'customer')
+      );
+      allow update: if isAdmin() || (
+        isOwner(userId) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Loyalty Points Ledger: owner or admin read; owner/admin create for own userId
+    match /loyaltyTransactions/{txId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isAdmin() || (isSignedIn() && request.resource.data.userId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // Public Storefront Global Settings & Catalog: Public read, Admin-only write
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /banners/{bannerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /landingPages/{landingPageId} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && landingPageId.size() <= 128
+        && landingPageId.matches('^[a-zA-Z0-9_\\-]+$')
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 160
+        && request.resource.data.slug is string
+        && request.resource.data.slug.size() > 0
+        && request.resource.data.slug.size() <= 120
+        && request.resource.data.isActive is bool;
+    }
+
+    match /promoBanners/{bannerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /loginBanners/{bannerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /socialAccounts/{accountId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /deliveryDistricts/{districtId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /paymentChannels/{channelId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /coupons/{couponId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Customer Reviews: approved public read, signed-in submit, admin moderation
+    match /reviews/{reviewId} {
+      allow read: if isAdmin() || resource.data.status == 'approved' || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // Orders: Bangladesh-only creation lock; owner or admin read; admin update or owner cancellation on pending/confirmed
+    match /orders/{orderId} {
+      allow create: if request.resource.data.country == 'Bangladesh' && (
+        isAdmin() ||
+        (isSignedIn() && request.resource.data.userId == request.auth.uid) ||
+        !isSignedIn()
+      );
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        resource.data.userId == request.auth.uid &&
+        resource.data.orderStatus in ['pending', 'confirmed'] &&
+        request.resource.data.orderStatus == 'cancelled' &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'totalAmount', 'subtotal', 'discount', 'loyaltyDiscount', 'loyaltyPointsEarned', 'loyaltyPointsRedeemed', 'paymentStatus'
+        ])
+      );
+      allow delete: if isAdmin();
+    }
+
+    // User Addresses: owner or admin
+    match /userAddresses/{addressDocId} {
+      allow read, write: if isOwner(addressDocId) || isAdmin();
+    }
+
+    // Return & Refund Requests: owner read/create, admin manage
+    match /returns/{returnId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isAdmin() || (isSignedIn() && request.resource.data.userId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // Real-Time Live Support Chat
+    match /chats/{chatId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.customerId == request.auth.uid);
+      allow create, update: if isAdmin() || isSignedIn();
+      allow delete: if isAdmin();
+    }
+  }
+}

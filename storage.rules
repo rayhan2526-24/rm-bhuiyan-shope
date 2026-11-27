@@ -1,0 +1,47 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSystemOwner() {
+      return isSignedIn() &&
+        request.auth.token.email != null &&
+        request.auth.token.email.matches("(?i)mdrayhan2526\\.com@gmail\\.com");
+    }
+
+    function isAllowedImageType() {
+      return request.resource.contentType != null &&
+        request.resource.contentType.matches('image/(jpeg|jpg|png|webp)');
+    }
+
+    // Customer custom uploaded order photos (Custom Photo Frame & Photo Upload enabled products)
+    match /orderUploads/{userId}/{orderId}/{fileName} {
+      allow read: if isSystemOwner() || (isSignedIn() && request.auth.uid == userId);
+      allow write: if (
+        (isSignedIn() && request.auth.uid == userId) ||
+        userId.matches('guest-.*')
+      ) &&
+      request.resource.size < 25 * 1024 * 1024 &&
+      request.resource.contentType.matches('image/.*');
+    }
+
+    // Product catalog images uploaded from Admin Panel (JPG, JPEG, PNG, WEBP up to 10MB)
+    match /products/{allPaths=**} {
+      allow read: if true;
+      allow write: if isSystemOwner() &&
+        request.resource.size <= 10 * 1024 * 1024 &&
+        isAllowedImageType();
+    }
+
+    // Storefront public branding assets (Store Logo, Hero Banners, Category Icons, Product Thumbnails)
+    match /brandAssets/{allPaths=**} {
+      allow read: if true;
+      allow write: if isSystemOwner() &&
+        request.resource.size <= 15 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "RM Bhuiyan Shope",
+  "description": "RM Bhuiyan Shope - Premium Bangladesh E-Commerce platform featuring luxury fashion, electronics, dynamic categories, secure bKash/Nagad/Rocket/Cards checkout, and administrative dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
